@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detector - PhishShield</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <span class="shield-icon">🛡️</span> PhishShield
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/detector.html">Detector</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history.html">History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about.html">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h2 class="display-5 fw-bold">Phishing Detector</h2>
+                    <p class="lead text-muted">Analyze messages and URLs for phishing indicators</p>
+                </div>
+
+                <ul class="nav nav-pills nav-fill mb-4" id="detectorTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="message-tab" data-bs-toggle="pill" data-bs-target="#message" type="button" role="tab">
+                            📨 Scan Message
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="url-tab" data-bs-toggle="pill" data-bs-target="#url" type="button" role="tab">
+                            🔗 Scan URL
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="email-tab" data-bs-toggle="pill" data-bs-target="#email" type="button" role="tab">
+                            ✉️ Scan Email
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="detectorTabContent">
+                    <div class="tab-pane fade show active" id="message" role="tabpanel">
+                        <div class="card shadow-lg mb-4">
+                            <div class="card-body p-4">
+                                <form id="messageForm">
+                                    <div class="mb-3">
+                                        <label for="messageInput" class="form-label fw-bold">Message Text</label>
+                                        <textarea 
+                                            class="form-control" 
+                                            id="messageInput" 
+                                            rows="6" 
+                                            placeholder="Paste the suspicious message here..."
+                                            required
+                                        ></textarea>
+                                        <div class="form-text">Try example: "URGENT: Your account has been suspended. Verify immediately or lose access."</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="analyzeBtn">
+                                        <span id="analyzeBtnText">🔍 Analyze Message</span>
+                                        <span id="analyzeBtnSpinner" class="spinner-border spinner-border-sm d-none ms-2"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div id="messageResults" class="d-none">
+                            <div class="alert" id="messageVerdictAlert" role="alert">
+                                <h4 class="alert-heading" id="messageVerdictLabel"></h4>
+                                <p class="mb-2" id="messageVerdictRecommendation"></p>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Risk Score:</strong> <span id="messageRiskScore"></span>/100</span>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="saveToHistory('message')">💾 Save to History</button>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🤖 Machine Learning</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Prediction:</strong> <span id="messageMlPrediction" class="badge"></span></p>
+                                            <p><strong>Confidence:</strong> <span id="messageMlConfidence"></span>%</p>
+                                            <div class="progress mb-2">
+                                                <div id="messagePhishingBar" class="progress-bar bg-danger" role="progressbar"></div>
+                                            </div>
+                                            <small class="text-muted">
+                                                <span id="messagePhishingProb"></span>% Phishing | <span id="messageSafeProb"></span>% Safe
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">📋 Rule-Based Detection</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="messageRulesContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🧠 Psychology Triggers</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="messageTriggersContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="messageErrorAlert" class="alert alert-danger d-none mt-3" role="alert"></div>
+                    </div>
+
+                    <div class="tab-pane fade" id="url" role="tabpanel">
+                        <div class="card shadow-lg mb-4">
+                            <div class="card-body p-4">
+                                <form id="urlForm">
+                                    <div class="mb-3">
+                                        <label for="urlInput" class="form-label fw-bold">URL to Scan</label>
+                                        <input 
+                                            type="text" 
+                                            class="form-control form-control-lg" 
+                                            id="urlInput" 
+                                            placeholder="https://example.com/suspicious-link"
+                                            required
+                                        >
+                                        <div class="form-text">Try example: "http://verify-account.tk/login"</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="scanBtn">
+                                        <span id="scanBtnText">🔍 Scan URL</span>
+                                        <span id="scanBtnSpinner" class="spinner-border spinner-border-sm d-none ms-2"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div id="urlResults" class="d-none">
+                            <div class="alert" id="urlVerdictAlert" role="alert">
+                                <h4 class="alert-heading" id="urlVerdictLabel"></h4>
+                                <p class="mb-2" id="urlVerdictRecommendation"></p>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Risk Score:</strong> <span id="urlRiskScore"></span>/100</span>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="saveToHistory('url')">💾 Save to History</button>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm mb-3">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">🔗 URL Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-0"><strong>Scanned URL:</strong></p>
+                                    <p class="text-break"><code id="urlScannedUrl"></code></p>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🛡️ Safety Checks</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="urlChecksContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🤖 ML Score</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Prediction:</strong> <span id="urlMlPrediction" class="badge"></span></p>
+                                            <p><strong>Confidence:</strong> <span id="urlMlConfidence"></span>%</p>
+                                            <div class="progress mb-2">
+                                                <div id="urlPhishingBar" class="progress-bar bg-danger" role="progressbar"></div>
+                                            </div>
+                                            <small class="text-muted">
+                                                <span id="urlPhishingProb"></span>% Phishing | <span id="urlSafeProb"></span>% Safe
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="urlErrorAlert" class="alert alert-danger d-none mt-3" role="alert"></div>
+                    </div>
+
+                    <div class="tab-pane fade" id="email" role="tabpanel">
+                        <div class="card shadow-lg mb-4">
+                            <div class="card-body p-4">
+                                <form id="emailForm">
+                                    <div class="mb-3">
+                                        <label for="emailInput" class="form-label fw-bold">Email Content</label>
+                                        <textarea 
+                                            class="form-control" 
+                                            id="emailInput" 
+                                            rows="8" 
+                                            placeholder="Paste the suspicious email here (including headers if available)..."
+                                            required
+                                        ></textarea>
+                                        <div class="form-text">Try example: "From: noreply@amazon-verify.tk\nSubject: URGENT: Verify Your Account\nPlease click here to verify your account immediately..."</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="emailScanBtn">
+                                        <span id="emailScanBtnText">🔍 Scan Email</span>
+                                        <span id="emailScanBtnSpinner" class="spinner-border spinner-border-sm d-none ms-2"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div id="emailResults" class="d-none">
+                            <div class="alert" id="emailVerdictAlert" role="alert">
+                                <h4 class="alert-heading" id="emailVerdictLabel"></h4>
+                                <p class="mb-2" id="emailVerdictRecommendation"></p>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span><strong>Risk Score:</strong> <span id="emailRiskScore"></span>/100</span>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="saveToHistory('email')">💾 Save to History</button>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🔒 Email Security Checks</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="emailChecksContent"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card shadow-sm h-100">
+                                        <div class="card-header bg-light">
+                                            <h5 class="mb-0">🤖 ML Score</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Prediction:</strong> <span id="emailMlPrediction" class="badge"></span></p>
+                                            <p><strong>Confidence:</strong> <span id="emailMlConfidence"></span>%</p>
+                                            <div class="progress mb-2">
+                                                <div id="emailPhishingBar" class="progress-bar bg-danger" role="progressbar"></div>
+                                            </div>
+                                            <small class="text-muted">
+                                                <span id="emailPhishingProb"></span>% Phishing | <span id="emailSafeProb"></span>% Safe
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="emailErrorAlert" class="alert alert-danger d-none mt-3" role="alert"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 PhishShield. Built for Hackathon. Stay Safe Online.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/script.js"></script>
+</body>
+</html>
